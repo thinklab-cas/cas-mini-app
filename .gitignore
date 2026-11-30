@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.vite/
+*.log
+*.tsbuildinfo
+shared/dist/
+.DS_Store
+www/
+.zmp/

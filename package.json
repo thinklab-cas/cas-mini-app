@@ -1,0 +1,46 @@
+{
+  "name": "cas-mini-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:shared && tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "preview": "vite preview",
+    "shots": "node scripts/screenshots.mjs",
+    "deploy:dev": "zmp-cli deploy --existing",
+    "deploy:testing": "zmp-cli deploy --existing --testing",
+    "build:shared": "npm --prefix shared run build",
+    "postinstall": "npm run build:shared"
+  },
+  "dependencies": {
+    "@cas/shared": "file:./shared",
+    "@tanstack/react-query": "^5.62.0",
+    "dayjs": "^1.11.13",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.468.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-leaflet": "^4.2.1",
+    "react-router-dom": "^6.28.0",
+    "zmp-sdk": "^2.54.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.14",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.49.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "zmp-vite-plugin": "^1.1.6"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
