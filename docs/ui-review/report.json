@@ -1,0 +1,266 @@
+{
+  "viewport": "390x844",
+  "results": [
+    {
+      "name": "01-trang-chu-chon-to",
+      "title": "Trang chủ — hộp chọn tổ dân cư (lần đầu)",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 71
+    },
+    {
+      "name": "02-trang-chu",
+      "title": "Trang chủ (đủ khối: header, hotline, banner, khẩu hiệu, chức năng)",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 56
+    },
+    {
+      "name": "03-tien-ich-dang-phat-trien",
+      "title": "Tiện ích — thông báo đang phát triển",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 59
+    },
+    {
+      "name": "04-canh-sat-khu-vuc",
+      "title": "Cảnh sát khu vực — bản đồ + danh sách",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 49
+    },
+    {
+      "name": "05-canh-sat-chon",
+      "title": "Cảnh sát khu vực — đã chọn cán bộ (thẻ gọi)",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 56
+    },
+    {
+      "name": "06-tro-ly-ao",
+      "title": "Trợ lý ảo — lĩnh vực + câu hỏi",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 31
+    },
+    {
+      "name": "07-tro-ly-tra-loi",
+      "title": "Trợ lý ảo — mở câu trả lời",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 35
+    },
+    {
+      "name": "08-dich-vu",
+      "title": "Dịch vụ hành chính — 10 dịch vụ",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 22
+    },
+    {
+      "name": "09-dich-vu-chi-tiet",
+      "title": "Chi tiết dịch vụ — nút làm trực tuyến, QR sinh tự động",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 9
+    },
+    {
+      "name": "10-cong-ttso-co-cau",
+      "title": "Cổng thông tin số — Cơ cấu tổ chức",
+      "minFont": 15,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 26
+    },
+    {
+      "name": "11-cong-ttso-lich-su",
+      "title": "Cổng thông tin số — Lịch sử hình thành",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 10
+    },
+    {
+      "name": "12-cong-ttso-dia-chi",
+      "title": "Cổng thông tin số — Địa chỉ",
+      "minFont": 15,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 13
+    },
+    {
+      "name": "13-lich-tiep-dan-lanh-dao",
+      "title": "Lịch tiếp dân — lãnh đạo tiếp dân",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 51
+    },
+    {
+      "name": "14-lich-tiep-dan-thuong-xuyen",
+      "title": "Lịch tiếp dân — thường xuyên",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 25
+    },
+    {
+      "name": "15-tin-tuc",
+      "title": "Tin tức ANTT — danh sách",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 47
+    },
+    {
+      "name": "16-tin-chi-tiet",
+      "title": "Chi tiết tin",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 8
+    },
+    {
+      "name": "17-cam-ket",
+      "title": "Cam kết — đang phát triển",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 8
+    },
+    {
+      "name": "18-ca-nhan",
+      "title": "Cá nhân (chưa hoàn thiện hồ sơ)",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 16
+    },
+    {
+      "name": "19-phan-anh-hoan-thien-ho-so",
+      "title": "Phản ánh — bắt buộc hoàn thiện thông tin cá nhân",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 17
+    },
+    {
+      "name": "20-ho-so-loi-hop-le",
+      "title": "Hồ sơ — thông báo lỗi nhập liệu",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 22
+    },
+    {
+      "name": "21-phan-anh-form",
+      "title": "Phản ánh — form gửi (một cột)",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 23
+    },
+    {
+      "name": "22-phan-anh-form-da-dien",
+      "title": "Phản ánh — form đã điền, có ảnh xem trước",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 24
+    },
+    {
+      "name": "23-phan-anh-thanh-cong",
+      "title": "Phản ánh — gửi thành công (mã tra cứu)",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 8
+    },
+    {
+      "name": "24-lich-su-phan-anh",
+      "title": "Phản ánh đã gửi — danh sách trạng thái",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 4
+    },
+    {
+      "name": "25-chi-tiet-phan-anh",
+      "title": "Chi tiết phản ánh",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 7
+    },
+    {
+      "name": "26-trang-thai-loi",
+      "title": "Trạng thái lỗi — có nút Thử lại",
+      "minFont": 14,
+      "smallFontEls": [],
+      "smallTargets": [],
+      "lowContrast": [],
+      "overflowX": false,
+      "texts": 47
+    }
+  ],
+  "consoleErrors": []
+}
