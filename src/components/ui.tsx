@@ -1,6 +1,6 @@
 import {
-  AlertTriangle, ArrowLeft, Bot, Building2, CalendarDays, Car, ChevronDown, ChevronRight, ClipboardCheck, Clock, FileText, Flame, FolderOpen, HelpCircle,
-  Home, IdCard, Inbox, Landmark, MapPin, MessageSquareText, Newspaper, Phone, RefreshCw, Search, ShieldCheck, Siren, Star, User, Video, X, type LucideIcon,
+  AlertTriangle, ArrowLeft, Baby, ShoppingBag, Bell, Bot, Building2, CalendarDays, Car, ChevronDown, ChevronRight, ClipboardCheck, Clock, Folder, FileText, Flame, FolderOpen, Globe, HardHat, Heart, HelpCircle,
+  Home, IdCard, Inbox, Info, Landmark, Lock, MapPin, MessageSquareText, Newspaper, PenLine, Phone, RefreshCw, Scale, Search, ShieldCheck, Siren, Sparkles, Star, Stethoscope, Store, User, Users, Video, X, type LucideIcon,
 } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -10,9 +10,11 @@ const ICONS: Record<string, LucideIcon> = {
   'shield-check': ShieldCheck, bot: Bot, 'folder-open': FolderOpen, landmark: Landmark, 'calendar-days': CalendarDays, 'message-square-text': MessageSquareText,
   'building-2': Building2, flame: Flame, video: Video, search: Search, car: Car, home: Home, 'id-card': IdCard, siren: Siren, clock: Clock, 'file-text': FileText,
   'help-circle': HelpCircle, phone: Phone, 'map-pin': MapPin,
+  folder: Folder, calendar: CalendarDays, bell: Bell, star: Star, help: HelpCircle, officer: ShieldCheck, pen: PenLine, scale: Scale, info: Info, medical: Stethoscope,
+  file: FileText, shield: ShieldCheck, lock: Lock, hardhat: HardHat, store: Store, sparkle: Sparkles, baby: Baby, heart: Heart, house: Home, users: Users, pin: MapPin, globe: Globe, bag: ShoppingBag, user: User,
 };
 export const Icon = ({ name, size = 26 }: { name?: string; size?: number }) => { const I = ICONS[name ?? ''] ?? HelpCircle; return <I size={size} aria-hidden="true" />; };
-export { AlertTriangle, ArrowLeft, ChevronDown, ChevronRight, ClipboardCheck, Inbox, MapPin, Phone, RefreshCw, Search, Star, User, X, Newspaper, Home, Clock, CalendarDays };
+export { AlertTriangle, ArrowLeft, ChevronDown, ChevronRight, ClipboardCheck, Inbox, MapPin, Phone, RefreshCw, Search, Star, User, X, Newspaper, Home, Clock, CalendarDays, Bell, PenLine, Users, Globe };
 
 export function AppBar({ title, back = true }: { title: string; back?: boolean }) {
   const nav = useNavigate();
@@ -24,21 +26,34 @@ export function AppBar({ title, back = true }: { title: string; back?: boolean }
   );
 }
 
-export function TabBar({ badge = 0 }: { badge?: number }) {
-  const tabs = [{ to: '/', label: 'Trang chủ', I: Home }, { to: '/news', label: 'Tin tức', I: Newspaper }, { to: '/pledge', label: 'Cam kết', I: ClipboardCheck }, { to: '/me', label: 'Cá nhân', I: User }];
+/** Thanh đáy theo pitching: Trang chủ · Tin tức · (Đường dây nóng ở giữa) · Thủ tục · Tổ dân phố. Tab bị tắt bởi Feature Toggle sẽ ẩn. */
+export function TabBar({ badge = 0, on = () => true }: { badge?: number; on?: (k: string) => boolean }) {
+  const tabs = [
+    { to: '/', label: 'Trang chủ', I: Home, ok: true }, { to: '/news', label: 'Tin tức', I: Newspaper, ok: on('news') },
+    { to: '/hotlines', label: 'Hotline', I: Phone, ok: on('hotlines'), mid: true },
+    { to: '/procedures', label: 'Thủ tục', I: FolderOpen, ok: on('procedures') }, { to: '/hamlet', label: 'Tổ dân phố', I: Users, ok: on('hamlets'), badge },
+  ].filter((t) => t.ok);
   return (
-    <nav className="tabbar" aria-label="Điều hướng chính">
-      {tabs.map(({ to, label, I }) => (
-        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `tab${isActive ? ' on' : ''}`}>
-          <I size={26} aria-hidden="true" />{label}{to === '/me' && badge > 0 ? <span className="badge" aria-label={`${badge} phản hồi mới`}>{badge}</span> : null}
+    <nav className="tabbar" aria-label="Điều hướng chính" style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>
+      {tabs.map(({ to, label, I, mid, badge: b }) => (
+        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `tab${isActive ? ' on' : ''}${mid ? ' mid' : ''}`} aria-label={label}>
+          {mid ? <><span className="mid-btn"><I size={26} aria-hidden="true" /></span><em>{label}</em></> : <><I size={24} aria-hidden="true" />{label}</>}
+          {b && b > 0 ? <span className="badge" aria-label={`${b} thông báo mới`}>{b}</span> : null}
         </NavLink>))}
     </nav>
   );
 }
 
-export function CallFab({ phone }: { phone?: string }) {
-  if (!phone) return null;
-  return <button className="fab" onClick={() => callPhone(phone)} aria-label={`Gọi trực ban ${phone}`}><Phone size={22} aria-hidden="true" />Gọi trực ban</button>;
+/** Nút nổi: Gọi ngay (trực ban) và Gửi phản ánh. */
+export function FabGroup({ phone, feedback }: { phone?: string; feedback?: boolean }) {
+  const nav = useNavigate();
+  if (!phone && !feedback) return null;
+  return (
+    <div className="fabs">
+      {phone ? <button className="g" onClick={() => callPhone(phone)} aria-label={`Gọi ngay ${phone}`}><Phone size={20} aria-hidden="true" />Gọi ngay</button> : null}
+      {feedback ? <button className="r" onClick={() => nav('/feedback')}><PenLine size={20} aria-hidden="true" />Phản ánh</button> : null}
+    </div>
+  );
 }
 
 export const Skeleton = ({ h = 80, n = 1 }: { h?: number; n?: number }) => (

@@ -1,49 +1,77 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { appointmentCreateSchema } from '@cas/shared';
 import dayjs from 'dayjs';
-import { useMemo, useState } from 'react';
-import { AppBar, CalendarDays, CallFab, Clock, Empty, ErrorState, MapPin, Skeleton } from '../components/ui';
-import { api } from '../lib/api';
-import { WEEKDAY, useHome } from '../lib/hooks';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AppBar, CalendarDays, Clock, Empty, ErrorState, Field, MapPin, Skeleton } from '../components/ui';
+import { ApiError, api, authed } from '../lib/api';
+import { WEEKDAY, useFeatures } from '../lib/hooks';
 import { openLink } from '../lib/zalo';
 
-interface Sch { id: number; kind: string; title: string; content: string; date: string | null; daysText: string; timeText: string; leaderName: string; leaderTitle: string; site: { id: number; name: string } | null }
-interface Dto { sites: { id: number; name: string; address: string; description: string; directionsUrl: string }[]; regular: Sch[]; leader: Sch[] }
-
-function Day({ date }: { date: string }) { const d = dayjs(date); return <div className="date-box" aria-hidden="true"><small>{['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.day()]}</small>{d.format('DD/MM')}</div>; }
-function group(date: string) { const d = dayjs(date); const t = dayjs().startOf('day'); if (d.isSame(t, 'day')) return 'Hôm nay'; if (d.diff(t, 'day') <= 7) return 'Trong 7 ngày tới'; return 'Sắp tới'; }
+interface Sch { id: number; kind: string; agency: string; title: string; content: string; date: string | null; daysText: string; timeText: string; leaderName: string; leaderTitle: string; site: { id: number; name: string } | null }
+interface Dto { sites: { id: number; agency: string; name: string; address: string; description: string; directionsUrl: string }[]; regular: Sch[]; leader: Sch[] }
+const AG: [string, string][] = [['UBND', 'UBND phường'], ['CA', 'Công an phường']];
 
 export default function Reception() {
-  const home = useHome();
   const q = useQuery({ queryKey: ['reception'], queryFn: () => api<Dto>('/public/reception') });
-  const [tab, setTab] = useState<'leader' | 'regular'>('leader');
-  const [site, setSite] = useState<number | null>(null);
+  const { on } = useFeatures();
+  const nav = useNavigate();
+  const [ag, setAg] = useState('UBND');
   const d = q.data;
-  const leader = useMemo(() => (d?.leader ?? []).filter((s) => site === null || s.site?.id === site), [d, site]);
-  const regular = useMemo(() => (d?.regular ?? []).filter((s) => site === null || s.site?.id === site), [d, site]);
-  const groups = leader.reduce<Record<string, Sch[]>>((a, s) => { (a[group(s.date!)] ??= []).push(s); return a; }, {});
+  const regular = (d?.regular ?? []).filter((s) => s.agency === ag);
+  const leader = (d?.leader ?? []).filter((s) => s.agency === ag);
+  const sites = (d?.sites ?? []).filter((s) => s.agency === ag);
   return (
     <>
       <AppBar title="Lịch tiếp dân" />
       <div className="page">
-        <div className="tabs" role="tablist"><button role="tab" aria-selected={tab === 'leader'} className={tab === 'leader' ? 'on' : ''} onClick={() => setTab('leader')}>Lãnh đạo tiếp dân</button><button role="tab" aria-selected={tab === 'regular'} className={tab === 'regular' ? 'on' : ''} onClick={() => setTab('regular')}>Tiếp dân thường xuyên</button></div>
-        {d && d.sites.length > 1 ? <div className="chips"><button className={`chip${site === null ? ' on' : ''}`} onClick={() => setSite(null)}>Tất cả địa điểm</button>{d.sites.map((s) => <button key={s.id} className={`chip${site === s.id ? ' on' : ''}`} onClick={() => setSite(s.id)}>{s.name}</button>)}</div> : null}
-        {q.isLoading ? <Skeleton h={110} n={3} /> : q.isError || !d ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : tab === 'leader' ? (
-          leader.length === 0 ? <Empty icon={<CalendarDays size={30} />} title="Chưa có lịch lãnh đạo tiếp dân sắp tới" hint="Lịch được cập nhật thường xuyên. Bạn có thể xem “Tiếp dân thường xuyên” hoặc gọi trực ban." />
-          : Object.entries(groups).map(([g, rows]) => (
-            <section key={g} style={{ display: 'grid', gap: 10 }}><h2 className="section-title" style={{ fontSize: 18 }}>{g}</h2>
-              {rows.map((s) => <article key={s.id} className="card" style={{ display: 'flex', gap: 12 }}><Day date={s.date!} /><div className="kv" style={{ minWidth: 0 }}><b>{s.title} — {WEEKDAY[dayjs(s.date).day()]}, {dayjs(s.date).format('DD/MM/YYYY')}</b>
-                {s.leaderName ? <span>{s.leaderTitle ? `${s.leaderTitle} ` : ''}<b>{s.leaderName}</b></span> : null}<span className="sub" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Clock size={16} aria-hidden="true" />{s.timeText}{s.site ? <><MapPin size={16} aria-hidden="true" /> {s.site.name}</> : null}</span>{s.content ? <span>{s.content}</span> : null}</div></article>)}
-            </section>))
-        ) : regular.length === 0 ? <Empty title="Chưa có lịch tiếp dân thường xuyên" /> : regular.map((s) => (
-          <article key={s.id} className="card kv" style={{ gap: 6 }}><span className="tag" style={{ justifySelf: 'start' }}>{s.title}</span><b style={{ fontSize: 18 }}>{s.timeText}</b><span className="sub" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><CalendarDays size={16} aria-hidden="true" />{s.daysText}{s.site ? ` · ${s.site.name}` : ''}</span>{s.content ? <p style={{ margin: 0 }}>{s.content}</p> : null}</article>))}
-
-        {d?.sites.length ? <>
-          <h2 className="section-title">Địa điểm tiếp dân</h2>
-          {d.sites.filter((s) => site === null || s.id === site).map((s) => (
-            <article key={s.id} className="card kv" style={{ gap: 8 }}><b style={{ fontSize: 18 }}>{s.name}</b><span style={{ display: 'flex', gap: 8 }}><MapPin size={20} style={{ flex: 'none', color: 'var(--c-success)' }} aria-hidden="true" />{s.address}</span>{s.description ? <span className="sub">{s.description}</span> : null}
-              <button className="btn ghost small" style={{ justifySelf: 'start' }} onClick={() => openLink(s.directionsUrl)}>Chỉ đường ↗</button></article>))}</> : null}
+        <div className="tabs" role="tablist">{AG.map(([k, l]) => <button key={k} role="tab" aria-selected={ag === k} className={ag === k ? 'on' : ''} onClick={() => setAg(k)}>{l}</button>)}</div>
+        {q.isLoading ? <Skeleton h={110} n={3} /> : q.isError || !d ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
+          <>
+            {regular.map((s) => (
+              <article key={s.id} className="hero" style={{ borderRadius: 16, padding: 16 }}><span className="pillx" style={{ background: 'rgba(255,255,255,.2)', color: '#fff' }}>{s.title}</span>
+                <p style={{ fontSize: 15, marginTop: 10, fontWeight: 600 }}>{s.daysText} · {s.timeText}</p>{s.content ? <p>{s.content}</p> : null}</article>))}
+            <section className="sec"><h2 className="sec-h">Lãnh đạo tiếp dân định kỳ</h2><p className="sec-sub">Lịch cụ thể do cơ quan cập nhật</p>
+              {leader.length === 0 ? <Empty icon={<CalendarDays size={30} />} title="Chưa có lịch lãnh đạo tiếp dân sắp tới" hint="Lịch được cập nhật thường xuyên. Bạn có thể gọi trực ban để được hướng dẫn." /> : (
+                <div className="rows">{leader.map((s) => (
+                  <article key={s.id} className="card" style={{ display: 'grid', gap: 4 }}><b>{s.title} — {WEEKDAY[dayjs(s.date).day()]}, {dayjs(s.date).format('DD/MM/YYYY')}</b>
+                    {s.leaderName ? <span>{s.leaderTitle ? `${s.leaderTitle} ` : ''}<b>{s.leaderName}</b></span> : null}
+                    <span className="sub" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Clock size={16} aria-hidden="true" />{s.timeText}{s.site ? <><MapPin size={16} aria-hidden="true" /> {s.site.name}</> : null}</span>{s.content ? <span className="sub">{s.content}</span> : null}</article>))}</div>)}
+            </section>
+            {sites.length ? <section className="sec"><h2 className="sec-h">Địa điểm tiếp dân</h2>
+              <div className="rows">{sites.map((s) => <article key={s.id} className="card" style={{ display: 'grid', gap: 6 }}><b>{s.name}</b><span style={{ display: 'flex', gap: 8 }}><MapPin size={20} style={{ flex: 'none', color: 'var(--c-success)' }} aria-hidden="true" />{s.address}</span>{s.description ? <span className="sub">{s.description}</span> : null}<button className="btn ghost small" style={{ justifySelf: 'start' }} onClick={() => openLink(s.directionsUrl)}>Chỉ đường ↗</button></article>)}</div></section> : null}
+            {on('reception.appointments') ? <button className="btn block" onClick={() => nav('/reception/book')}>Đặt lịch hẹn</button> : null}
+          </>)}
       </div>
-      <CallFab phone={home.data?.setting.hotline} />
+    </>
+  );
+}
+
+const PURPOSES = ['Thủ tục hành chính', 'Gặp lãnh đạo phường', 'Khiếu nại, kiến nghị'];
+const STATUS: Record<string, [string, string]> = { PENDING: ['Chờ xác nhận', 'y'], CONFIRMED: ['Đã xác nhận', 'g'], REJECTED: ['Không tiếp nhận được', ''] };
+export function BookAppointment() {
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const [v, setV] = useState({ purpose: PURPOSES[0], preferredDate: '', session: 'SANG' as 'SANG' | 'CHIEU', name: '', phone: '' });
+  const [err, setErr] = useState<Record<string, string>>({});
+  const mine = useQuery({ queryKey: ['my-appts'], queryFn: () => authed<{ items: { id: number; purpose: string; date: string; session: string; status: string }[] }>('/me/appointments') });
+  const send = useMutation({ mutationFn: () => authed('/me/appointments', { method: 'POST', body: v }), onSuccess: () => { qc.invalidateQueries({ queryKey: ['my-appts'] }); setV({ ...v, preferredDate: '' }); }, onError: (e) => setErr(e instanceof ApiError && e.fields ? e.fields : { _: (e as Error).message }) });
+  const submit = () => { const r = appointmentCreateSchema.safeParse(v); if (!r.success) { const e: Record<string, string> = {}; for (const i of r.error.issues) e[String(i.path[0])] ??= i.message; setErr(e); return; } setErr({}); send.mutate(); };
+  return (
+    <>
+      <AppBar title="Đặt lịch hẹn" />
+      <div className="page">
+        <Field label="Nội dung cần làm việc" req><select className="select" value={v.purpose} onChange={(e) => setV({ ...v, purpose: e.target.value })}>{PURPOSES.map((p) => <option key={p}>{p}</option>)}</select></Field>
+        <Field label="Ngày mong muốn" req error={err.preferredDate}><input className="input" type="date" min={dayjs().format('YYYY-MM-DD')} value={v.preferredDate} onChange={(e) => setV({ ...v, preferredDate: e.target.value })} /></Field>
+        <div className="field"><span className="label">Buổi</span><div className="chips">{(['SANG', 'CHIEU'] as const).map((s) => <button key={s} type="button" className={`chip${v.session === s ? ' on' : ''}`} onClick={() => setV({ ...v, session: s })}>{s === 'SANG' ? 'Sáng' : 'Chiều'}</button>)}</div></div>
+        <Field label="Họ tên" req error={err.name}><input className="input" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></Field>
+        <Field label="Số điện thoại" req error={err.phone} hint="Để cán bộ xác nhận lịch"><input className="input" inputMode="tel" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} /></Field>
+        {err._ ? <span className="err-text" role="alert">{err._}</span> : null}
+        {send.isSuccess ? <div className="note">Đã gửi yêu cầu đặt lịch. Cán bộ sẽ xác nhận qua số điện thoại bạn để lại.</div> : null}
+        <button className="btn block" disabled={send.isPending} onClick={submit}>{send.isPending ? 'Đang gửi…' : 'Gửi yêu cầu'}</button>
+        {mine.data?.items.length ? <section className="sec"><h2 className="sec-h">Lịch hẹn của tôi</h2><div className="rows">{mine.data.items.map((a) => <div key={a.id} className="card"><b>{a.purpose}</b><div className="sub">{dayjs(a.date).format('DD/MM/YYYY')} · {a.session === 'SANG' ? 'Sáng' : 'Chiều'} <span className={`pillx ${STATUS[a.status]?.[1] ?? ''}`}>{STATUS[a.status]?.[0] ?? a.status}</span></div></div>)}</div></section> : null}
+        <button className="btn ghost block" onClick={() => nav('/reception')}>Về lịch tiếp dân</button>
+      </div>
     </>
   );
 }

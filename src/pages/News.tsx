@@ -9,7 +9,7 @@ import { fmtDate } from '../lib/hooks';
 export function NewsCard({ n }: { n: NewsItemDto }) {
   return (
     <Link to={`/news/${n.id}`} className="news-card">
-      <img src={assetUrl(n.coverUrl)} alt="" loading="lazy" />
+      {n.coverUrl ? <img src={assetUrl(n.coverUrl)} alt="" loading="lazy" /> : <span className="news-ph" aria-hidden="true" />}
       <div style={{ minWidth: 0 }}>
         <div className="meta">
           {n.isPinned ? <span className="tag warn"><Star size={13} fill="currentColor" aria-hidden="true" />Nổi bật</span> : null}
@@ -30,7 +30,7 @@ export function NewsList() {
   const pages = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : 1;
   return (
     <>
-      <AppBar title="Tin tức ANTT" back={false} />
+      <AppBar title="Tin tức" back={false} />
       <div className="page">
         <div className="chips" role="tablist" aria-label="Chuyên mục">
           <button className={`chip${cat === null ? ' on' : ''}`} onClick={() => { setCat(null); setPage(1); }}>Tất cả</button>

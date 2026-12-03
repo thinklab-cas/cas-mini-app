@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react(), zaloMiniApp({
       // Cấu hình truyền thẳng vào plugin; KHÔNG để app-config.json ở thư mục gốc (zmp deploy đọc file đó trước và nó sẽ rỗng).
       // Plugin tự sinh www/app-config.json kèm listCSS/listSyncJS khi build.
-      app: { title: 'Công an số', headerTitle: 'Công an số', headerColor: '#1B5BA8', textColor: 'white', statusBar: 'hidden', leftButton: 'back' },
+      app: { title: 'Hạc Thành Số', headerTitle: 'Hạc Thành Số', headerColor: '#B3121B', textColor: 'white', statusBar: 'hidden', leftButton: 'back' },
     } as any)],
   server: { port: 5174, host: true, proxy: { '/api': api, '/uploads': api, '/assets': api } },
   build: { chunkSizeWarningLimit: 1200, sourcemap: false },

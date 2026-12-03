@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AppBar, CallFab, ChevronDown, Empty, ErrorState, Icon, Search, Skeleton } from '../components/ui';
+import { AppBar, FabGroup, ChevronDown, Empty, ErrorState, Icon, Search, Skeleton } from '../components/ui';
 import { api } from '../lib/api';
 import { useHome } from '../lib/hooks';
 
@@ -37,7 +37,7 @@ export default function Assistant() {
             </section>))}
         <div className="note">Không thấy câu trả lời? Bấm “Gọi trực ban” hoặc <Link to="/feedback">gửi phản ánh</Link>.</div>
       </div>
-      <CallFab phone={home.data?.setting.hotline} />
+      <FabGroup phone={home.data?.setting.hotline} />
     </>
   );
 }
