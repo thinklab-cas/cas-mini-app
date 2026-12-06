@@ -26,12 +26,12 @@ export function AppBar({ title, back = true }: { title: string; back?: boolean }
   );
 }
 
-/** Thanh đáy theo pitching: Trang chủ · Tin tức · (Đường dây nóng ở giữa) · Thủ tục · Tổ dân phố. Tab bị tắt bởi Feature Toggle sẽ ẩn. */
+/** Thanh đáy theo pitching: Trang chủ · Tin tức · (Đường dây nóng ở giữa) · Thủ tục · Cá nhân. Tab bị tắt bởi Feature Toggle sẽ ẩn. */
 export function TabBar({ badge = 0, on = () => true }: { badge?: number; on?: (k: string) => boolean }) {
   const tabs = [
     { to: '/', label: 'Trang chủ', I: Home, ok: true }, { to: '/news', label: 'Tin tức', I: Newspaper, ok: on('news') },
     { to: '/hotlines', label: 'Hotline', I: Phone, ok: on('hotlines'), mid: true },
-    { to: '/procedures', label: 'Thủ tục', I: FolderOpen, ok: on('procedures') }, { to: '/hamlet', label: 'Tổ dân phố', I: Users, ok: on('hamlets'), badge },
+    { to: '/procedures', label: 'Thủ tục', I: FolderOpen, ok: on('procedures') }, { to: '/me/profile', label: 'Cá nhân', I: User, ok: true, badge },
   ].filter((t) => t.ok);
   return (
     <nav className="tabbar" aria-label="Điều hướng chính" style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>

@@ -13,7 +13,7 @@ export const ROUTE: Record<string, string> = {
   services: '/procedures', reception: '/reception', broadcast: '/notices', ratings: '/ratings', assistant: '/assistant', officers: '/officers', hotlines: '/hotlines',
   pledges: '/pledges', legal: '/legal', culture: '/culture', portal: '/about', feedback: '/feedback',
 };
-const SECTIONS: [string, string, string][] = [['services', 'Dịch vụ chính', 'Việc thường cần làm với UBND phường'], ['security', 'An ninh trật tự', 'Kết nối lực lượng tại địa bàn'], ['explore', 'Khám phá', 'Văn hóa, con người địa phương']];
+const SECTIONS: [string, string, string][] = [['services', 'Dịch vụ chính', 'Việc thường cần làm với UBND xã'], ['security', 'An ninh trật tự', 'Kết nối lực lượng tại địa bàn'], ['explore', 'Khám phá', 'Văn hóa, con người địa phương']];
 
 export function Stars({ value, onChange }: { value: number; onChange?: (n: number) => void }) {
   return <div className="stars" role="radiogroup" aria-label="Số sao">{[1, 2, 3, 4, 5].map((i) => <button key={i} type="button" className={i <= value ? 'on' : ''} onClick={() => onChange?.(i)} aria-label={`${i} sao`} aria-checked={i === value} role="radio">★</button>)}</div>;
@@ -41,13 +41,13 @@ export default function Home() {
         <div style={{ minWidth: 0 }}><h1>{s.unitName}</h1><p>{s.slogan}</p></div>
       </header>
       <div className="hero">
-        <h1>{s.placeName ? <>Phường<br />{s.placeName}</> : s.unitName}</h1>
+        <h1>{s.placeName ? <>{({ XA: 'Xã', PHUONG: 'Phường', THI_TRAN: 'Thị trấn' } as Record<string, string>)[s.unitType] ?? ''}<br />{s.placeName}</> : s.unitName}</h1>
         <p>Cổng thông tin số của {s.unitName}</p>
         {on('feedback') ? <button className="btn" onClick={() => nav('/feedback')}><PenLine size={20} aria-hidden="true" />Gửi phản ánh</button> : null}
       </div>
       <div className="page">
         {SECTIONS.map(([key, title, sub]) => {
-          const items = d.menu.filter((m) => m.section === key);
+          const items = d.menu.filter((m) => m.section === key && m.key !== 'feedback');
           if (!items.length) return null;
           return (
             <section key={key} className="sec">
@@ -88,13 +88,13 @@ export default function Home() {
 
         {on('ratings') ? (
           <section className="sec">
-            <h2 className="sec-h">Bạn thấy phường phục vụ thế nào?</h2><p className="sec-sub">Chọn số sao để gửi đánh giá</p>
+            <h2 className="sec-h">Bạn thấy xã phục vụ thế nào?</h2><p className="sec-sub">Chọn số sao để gửi đánh giá</p>
             <div className="card">{thanks ? <p style={{ textAlign: 'center', margin: 0 }}>Cảm ơn bạn đã đánh giá! <Link to="/ratings">Góp ý chi tiết</Link></p> : <Stars value={star} onChange={(n) => { setStar(n); rate.mutate(n); }} />}</div>
           </section>) : null}
         <p className="sub" style={{ textAlign: 'center' }}>{s.unitName} · Không thu số CCCD, không thu ảnh khuôn mặt</p>
       </div>
       {me.isError ? <div className="page" style={{ paddingTop: 0 }}><div className="note warn" role="alert">Chưa đăng nhập được bằng tài khoản Zalo nên chưa lưu được thông tin của bạn. Vui lòng cho phép ứng dụng truy cập thông tin Zalo, rồi <button className="link-btn" onClick={() => me.refetch()}>thử lại</button>.</div></div> : null}
-      <FabGroup phone={s.hotline} feedback={on('feedback')} />
+      <FabGroup phone={s.hotline} />
       {soon ? <Modal title={soon} center onClose={() => setSoon(null)}><p style={{ margin: 0 }}>{COMING_SOON_TEXT}. Chúng tôi sẽ sớm cập nhật để phục vụ bạn tốt hơn.</p><button className="btn block" onClick={() => setSoon(null)}>Đã hiểu</button></Modal> : null}
     </>
   );

@@ -13,7 +13,7 @@ import { ProfileEdit } from './pages/Profile';
 import Reception, { BookAppointment } from './pages/Reception';
 import { AskQuestion, ServiceDetail, ServiceList } from './pages/Services';
 
-const TABS = ['/', '/news', '/hotlines', '/procedures', '/hamlet'];
+const TABS = ['/', '/news', '/hotlines', '/procedures', '/me/profile'];
 /** Màn hình thuộc tính năng đang tắt (Feature Toggle) → thông báo thân thiện; backend cũng chặn API. */
 function Gate({ k, children }: { k: string; children: ReactNode }) {
   const { ready, on } = useFeatures();
@@ -50,7 +50,7 @@ function Frame() {
         <Route path="/feedback" element={<Gate k="feedback"><FeedbackPage /></Gate>} />
         <Route path="/me/feedbacks/:id" element={<Gate k="feedback"><FeedbackDetail /></Gate>} />
         <Route path="/assistant" element={<Gate k="faq"><Assistant /></Gate>} />
-        <Route path="/me/profile" element={<Gate k="citizen_profile_gate"><ProfileEdit /></Gate>} />
+        <Route path="/me/profile" element={<ProfileEdit />} />
         <Route path="*" element={<Home />} />
       </Routes>
       {tab ? <TabBar badge={(me.data?.unreadNotices ?? 0) + (me.data?.unseenReplies ?? 0)} on={on} /> : null}

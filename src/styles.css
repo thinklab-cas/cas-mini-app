@@ -175,7 +175,7 @@ h1, h2, h3 { margin: 0; line-height: 1.3; }
 .note .link-btn { display: inline; min-height: 0; padding: 0; text-decoration: underline; font-weight: 700; }
 
 
-/* ===== Hạc Thành Số — thành phần mới theo bộ pitching ===== */
+/* ===== Trường Lâm Số — thành phần mới theo bộ pitching ===== */
 .c1 { background: #FDE8E7; color: #B3121B; } .c2 { background: #E7EEFD; color: #2463EB; } .c3 { background: #E6F5EC; color: #1F8A4C; }
 .c4 { background: #FFF4D9; color: #946200; } .c5 { background: #F1E9FB; color: #7A3FC2; } .c6 { background: #E3F4F7; color: #13808F; }
 .hero { position: relative; overflow: hidden; color: #fff; padding: 22px 18px 20px; background: linear-gradient(160deg, #7a0b12 0%, #b3121b 55%, #d8452c 100%); }

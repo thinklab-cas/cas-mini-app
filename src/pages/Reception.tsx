@@ -10,7 +10,7 @@ import { openLink } from '../lib/zalo';
 
 interface Sch { id: number; kind: string; agency: string; title: string; content: string; date: string | null; daysText: string; timeText: string; leaderName: string; leaderTitle: string; site: { id: number; name: string } | null }
 interface Dto { sites: { id: number; agency: string; name: string; address: string; description: string; directionsUrl: string }[]; regular: Sch[]; leader: Sch[] }
-const AG: [string, string][] = [['UBND', 'UBND phường'], ['CA', 'Công an phường']];
+const AG: [string, string][] = [['UBND', 'UBND xã'], ['CA', 'Công an xã']];
 
 export default function Reception() {
   const q = useQuery({ queryKey: ['reception'], queryFn: () => api<Dto>('/public/reception') });
@@ -47,7 +47,7 @@ export default function Reception() {
   );
 }
 
-const PURPOSES = ['Thủ tục hành chính', 'Gặp lãnh đạo phường', 'Khiếu nại, kiến nghị'];
+const PURPOSES = ['Thủ tục hành chính', 'Gặp lãnh đạo xã', 'Khiếu nại, kiến nghị'];
 const STATUS: Record<string, [string, string]> = { PENDING: ['Chờ xác nhận', 'y'], CONFIRMED: ['Đã xác nhận', 'g'], REJECTED: ['Không tiếp nhận được', ''] };
 export function BookAppointment() {
   const nav = useNavigate();

@@ -7,6 +7,7 @@ import { ApiError, api, authed } from '../lib/api';
 import { fmtDate, useFeatures, useHome } from '../lib/hooks';
 import { useMe } from '../lib/useMe';
 import { callPhone, openLink } from '../lib/zalo';
+import { ProfileForm } from './Feedback';
 import { Stars } from './Home';
 
 const listState = (q: any, rows: number, emptyTitle: string) => (q.isLoading ? <Skeleton h={68} n={3} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : rows === 0 ? <Empty title={emptyTitle} /> : null);
@@ -42,7 +43,7 @@ export function Ratings() {
     <>
       <AppBar title="Ý kiến & đánh giá" />
       <div className="page">
-        <div className="card"><b>Mức độ hài lòng với UBND phường</b>
+        <div className="card"><b>Mức độ hài lòng với UBND xã</b>
           <Stars value={stars} onChange={setStars} />
           <div className="field"><span className="label">Lĩnh vực</span><div className="chips">{['Thủ tục hành chính', 'Tiếp dân', 'Trật tự đô thị', 'Môi trường'].map((x) => <button key={x} type="button" className={`chip${field === x ? ' on' : ''}`} onClick={() => setField(x)}>{x}</button>)}</div></div>
           <Field label="Góp ý thêm" hint="Không bắt buộc"><textarea className="textarea" value={comment} maxLength={1000} onChange={(e) => setComment(e.target.value)} /></Field>
@@ -94,7 +95,7 @@ export function Culture() {
   );
 }
 
-// ---------- Giới thiệu phường ----------
+// ---------- Giới thiệu xã ----------
 export function About() {
   const home = useHome();
   const q = useQuery({ queryKey: ['portal'], queryFn: () => api<{ directory: { id: number; title: string; holderName: string; phone: string; description: string }[]; timeline: { id: number; label: string; contentHtml: string }[]; address: any }>('/public/portal') });
@@ -102,17 +103,17 @@ export function About() {
   const s = home.data?.setting;
   return (
     <>
-      <AppBar title="Giới thiệu phường" />
+      <AppBar title="Giới thiệu xã" />
       <div className="page">
         {s ? <div className="card"><p style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}>{s.addressIntro || `${s.unitName}.`}</p>
           {s.facts.population ? <div className="kvrow"><span>Dân số</span><b>{s.facts.population}</b></div> : null}{s.facts.area ? <div className="kvrow"><span>Diện tích</span><b>{s.facts.area}</b></div> : null}
           <div className="kvrow"><span>Địa chỉ</span><b style={{ textAlign: 'right' }}>{s.address}</b></div>{s.workingHours ? <div className="kvrow"><span>Giờ làm việc</span><b style={{ textAlign: 'right' }}>{s.workingHours}</b></div> : null}</div> : null}
         {q.isLoading ? <Skeleton h={68} n={3} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
           <>
-            <section className="sec"><h2 className="sec-h">Bộ máy</h2><p className="sec-sub">Do UBND phường cập nhật</p>
+            <section className="sec"><h2 className="sec-h">Bộ máy</h2><p className="sec-sub">Do UBND xã cập nhật</p>
               <div className="rows">{q.data!.directory.map((d) => <div key={d.id} className="row flat"><span className="ic c1"><Icon name="landmark" size={22} /></span><div className="tx"><b>{d.title}{d.holderName ? ` — ${d.holderName}` : ''}</b><small>{d.description}</small></div>{d.phone ? <button className="callbtn" onClick={() => callPhone(d.phone)} aria-label={`Gọi ${d.title}`}><Phone size={20} /></button> : null}</div>)}</div></section>
             {on('timeline') && q.data!.timeline.length ? <section className="sec"><h2 className="sec-h">Lịch sử hình thành</h2>{q.data!.timeline.map((t) => <div key={t.id} className="card"><b>{t.label}</b><div className="rich" dangerouslySetInnerHTML={{ __html: t.contentHtml }} /></div>)}</section> : null}
-            {on('reception') ? <Link className="row" to="/reception"><span className="ic c6"><Icon name="calendar" size={22} /></span><div className="tx"><b>Lịch tiếp dân</b><small>Công an phường, UBND phường</small></div><ChevronRight size={20} className="go" /></Link> : null}
+            {on('reception') ? <Link className="row" to="/reception"><span className="ic c6"><Icon name="calendar" size={22} /></span><div className="tx"><b>Lịch tiếp dân</b><small>Công an xã, UBND xã</small></div><ChevronRight size={20} className="go" /></Link> : null}
           </>)}
       </div>
     </>
@@ -154,21 +155,18 @@ export function PledgeSign() {
   const me = useMe();
   const q = useQuery({ queryKey: ['pledges'], queryFn: () => api<{ items: Pledge[] }>('/public/pledges') });
   const p = q.data?.items.find((x) => String(x.id) === id);
-  const [v, setV] = useState({ name: '', address: '', phone: '', agree: true, signature: '' });
+  const [v, setV] = useState({ agree: true, signature: '' });
   const [err, setErr] = useState<Record<string, string>>({});
-  const addr = useMemo(() => me.data?.hamletName ?? '', [me.data?.hamletName]);
-  const send = useMutation({ mutationFn: () => authed(`/me/pledges/${id}/sign`, { method: 'POST', body: { ...v, address: v.address || addr } }), onError: (e) => setErr(e instanceof ApiError && e.fields ? e.fields : { _: (e as Error).message }) });
-  const submit = () => { const body = { ...v, address: v.address || addr }; const r = pledgeSignSchema.safeParse(body); if (!r.success) { const e: Record<string, string> = {}; for (const i of r.error.issues) e[String(i.path[0])] ??= i.message; setErr(e); return; } if (!v.signature) { setErr({ signature: 'Vui lòng ký tên vào khung bên dưới' }); return; } setErr({}); send.mutate(); };
-  if (send.isSuccess) return <><AppBar title="Ký cam kết" /><div className="page"><div className="state"><h2>Cảm ơn bạn đã ký cam kết</h2><p className="sub">Bản cam kết đã được gửi tới UBND phường.</p></div><button className="btn block" onClick={() => nav('/pledges')}>Về danh sách cam kết</button></div></>;
+  const send = useMutation({ mutationFn: () => authed(`/me/pledges/${id}/sign`, { method: 'POST', body: { ...v, name: me.data?.fullName ?? '', address: me.data?.address ?? '' } }), onError: (e) => setErr(e instanceof ApiError && e.fields ? e.fields : { _: (e as Error).message }) });
+  const submit = () => { const body = { ...v, name: me.data?.fullName ?? '', address: me.data?.address ?? '' }; const r = pledgeSignSchema.safeParse(body); if (!r.success) { const e: Record<string, string> = {}; for (const i of r.error.issues) e[String(i.path[0])] ??= i.message; setErr(e); return; } if (!v.signature) { setErr({ signature: 'Vui lòng ký tên vào khung bên dưới' }); return; } setErr({}); send.mutate(); };
+  if (me.data && !me.data.profileComplete) return <><AppBar title="Ký cam kết" /><ProfileForm me={me.data} title="Điền thông tin để ký cam kết" onDone={(m) => me.set(m)} /></>;
+  if (send.isSuccess) return <><AppBar title="Ký cam kết" /><div className="page"><div className="state"><h2>Cảm ơn bạn đã ký cam kết</h2><p className="sub">Bản cam kết đã được gửi tới UBND xã.</p></div><button className="btn block" onClick={() => nav('/pledges')}>Về danh sách cam kết</button></div></>;
   return (
     <>
       <AppBar title="Ký cam kết" />
       <div className="page">
         {!p ? <Skeleton h={120} /> : <div className="card"><b>{p.title}</b><p className="sub" style={{ whiteSpace: 'pre-wrap' }}>{p.content}</p></div>}
-        <div className="note">Chỉ thu thông tin cần cho bản cam kết. Không yêu cầu số CCCD, không chụp ảnh khuôn mặt.</div>
-        <Field label="Họ tên" req error={err.name}><input className="input" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></Field>
-        <Field label="Địa chỉ / tổ dân phố" req error={err.address}><input className="input" value={v.address || addr} onChange={(e) => setV({ ...v, address: e.target.value })} placeholder="Số nhà, đường" /></Field>
-        <Field label="Số điện thoại" req error={err.phone}><input className="input" inputMode="tel" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} /></Field>
+        <div className="card" style={{ display: 'grid', gap: 10 }}><div><small className="sub">Họ và tên</small><br /><b>{me.data?.fullName}</b></div><div><small className="sub">Địa chỉ</small><br /><b>{me.data?.address}</b>{me.data?.hamletName ? ` · ` : ''}</div></div>
         <Field label="Chữ ký" req error={err.signature}><SignaturePad onChange={(s) => setV({ ...v, signature: s })} /></Field>
         <label className={`radio${v.agree ? ' on' : ''}`}><input type="checkbox" checked={v.agree} onChange={(e) => setV({ ...v, agree: e.target.checked })} /><span>Tôi đã đọc và đồng ý nội dung cam kết</span></label>
         {err.agree ? <span className="err-text" role="alert">{err.agree}</span> : null}{err._ ? <span className="err-text" role="alert">{err._}</span> : null}
@@ -212,7 +210,7 @@ export function HamletPage() {
               {on('broadcast') ? <Link className="row" to="/notices"><span className="ic c1"><Bell size={22} /></span><div className="tx"><b>Thông báo của tổ</b><small>Họp tổ, thu quỹ, vệ sinh, lịch sinh hoạt{me.data?.unreadNotices ? ` · ${me.data.unreadNotices} mới` : ''}</small></div><ChevronRight size={20} className="go" /></Link> : null}
               {on('feedback') ? <Link className="row" to="/feedback"><span className="ic c4"><Icon name="pen" size={22} /></span><div className="tx"><b>Phản ánh trong tổ</b><small>Gửi phản ánh gắn với tổ dân phố của bạn</small></div><ChevronRight size={20} className="go" /></Link> : null}
             </div></section>) : null}
-        <p className="sub"><Users size={14} aria-hidden="true" /> Thông tin liên hệ do UBND phường cập nhật.</p>
+        <p className="sub"><Users size={14} aria-hidden="true" /> Thông tin liên hệ do UBND xã cập nhật.</p>
       </div>
     </>
   );

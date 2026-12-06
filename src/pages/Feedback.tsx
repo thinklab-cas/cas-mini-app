@@ -2,20 +2,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CITIZEN_STEP_LABEL, UPLOAD_RULES, citizenProfileSchema, feedbackCreateSchema, type CitizenMe, type FeedbackDto } from '@cas/shared';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AppBar, Empty, ErrorState, Field, Modal, Phone, Skeleton, X } from '../components/ui';
+import { AppBar, Empty, ErrorState, Field, Phone, Skeleton, X } from '../components/ui';
 import { ApiError, api, assetUrl, authed } from '../lib/api';
 import { fmtDate, useFeatures, useHome } from '../lib/hooks';
 import { useMe } from '../lib/useMe';
 import { getPosition, pickImages } from '../lib/zalo';
 import { Stars } from './Home';
 
-/** Form "Hoàn thiện thông tin cá nhân" — dùng ở luồng phản ánh và tab Cá nhân. */
+/** Form thông tin cá nhân: họ tên, ngày sinh, tổ dân phố, địa chỉ. Không thu SĐT/CCCD. Dùng ở tab Cá nhân, phản ánh và ký cam kết. */
 export function ProfileForm({ me, onDone, title }: { me?: CitizenMe; onDone: (m: CitizenMe) => void; title?: string }) {
   const home = useHome();
   const hamlets = useQuery({ queryKey: ['hamlets'], queryFn: () => api<{ items: { id: number; name: string }[] }>('/public/hamlets') });
-  const [v, setV] = useState({ fullName: me?.fullName ?? '', phone: me?.phone ?? '', nationalId: '', hamletId: me?.hamletId ?? ('' as number | ''), address: me?.address ?? '', consent: false });
+  const [v, setV] = useState({ fullName: me?.fullName ?? '', birthDate: me?.birthDate ?? '', hamletId: me?.hamletId ?? ('' as number | ''), address: me?.address ?? '' });
   const [err, setErr] = useState<Record<string, string>>({});
-  const [soon, setSoon] = useState(false);
   const label = home.data?.setting.hamletLabel ?? 'Tổ dân cư';
   const save = useMutation({
     mutationFn: () => authed<CitizenMe>('/me/profile', { method: 'PUT', body: v }),
@@ -30,22 +29,18 @@ export function ProfileForm({ me, onDone, title }: { me?: CitizenMe; onDone: (m:
   const set = (k: string, val: unknown) => { setV({ ...v, [k]: val }); if (err[k]) setErr({ ...err, [k]: '' }); };
   return (
     <div className="page">
-      <h1 style={{ fontSize: 22 }}>{title ?? 'Hoàn thiện thông tin cá nhân'}</h1>
-      <div className="note">Bạn chỉ cần nhập một lần. Thông tin được dùng để cán bộ liên hệ khi xử lý phản ánh và được bảo mật.</div>
-      <button className="btn ghost small" style={{ justifySelf: 'start' }} onClick={() => setSoon(true)}>Quét CCCD (sắp có)</button>
+      <h1 style={{ fontSize: 22 }}>{title ?? 'Điền thông tin cá nhân'}</h1>
+      <div className="note">Bạn chỉ cần nhập một lần. Hệ thống chỉ lưu họ tên, ngày sinh, địa chỉ, {label.toLowerCase()} và mã Zalo của bạn.</div>
       <Field label="Họ và tên" req error={err.fullName}><input className="input" autoComplete="name" value={v.fullName} onChange={(e) => set('fullName', e.target.value)} placeholder="Nhập họ và tên" /></Field>
-      <Field label="Số điện thoại" req error={err.phone}><input className="input" inputMode="tel" autoComplete="tel" value={v.phone} onChange={(e) => set('phone', e.target.value)} placeholder="Ví dụ: 0912 345 678" /></Field>
-      <Field label="Số căn cước công dân (CCCD)" req error={err.nationalId} hint={me?.nationalIdMasked ? `Đã lưu: ${me.nationalIdMasked}. Nhập lại số đầy đủ để cập nhật.` : '12 chữ số, được mã hóa khi lưu'}><input className="input" inputMode="numeric" maxLength={12} value={v.nationalId} onChange={(e) => set('nationalId', e.target.value.replace(/\D/g, ''))} placeholder="Nhập 12 chữ số" /></Field>
+      <Field label="Ngày sinh" req error={err.birthDate}><input className="input" type="date" min="1900-01-01" max={new Date().toISOString().slice(0, 10)} autoComplete="bday" value={v.birthDate} onChange={(e) => set('birthDate', e.target.value)} /></Field>
       <Field label={`${label} cư trú`} req error={err.hamletId}><select className="select" value={v.hamletId} onChange={(e) => set('hamletId', e.target.value ? Number(e.target.value) : '')}><option value="">Chọn {label.toLowerCase()}</option>{hamlets.data?.items.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></Field>
       <Field label="Địa chỉ" req error={err.address}><input className="input" autoComplete="street-address" value={v.address} onChange={(e) => set('address', e.target.value)} placeholder="Số nhà, thôn/xóm, đường…" /></Field>
-      <label className={`radio${v.consent ? ' on' : ''}`} style={{ borderColor: err.consent ? 'var(--c-danger)' : undefined }}><input type="checkbox" checked={v.consent} onChange={(e) => set('consent', e.target.checked)} /><span>Tôi đồng ý để {home.data?.setting.unitName ?? 'Công an'} xử lý thông tin cá nhân của tôi nhằm tiếp nhận và giải quyết phản ánh (theo Nghị định 13/2023/NĐ-CP).</span></label>
-      {err.consent ? <span className="err-text" role="alert">{err.consent}</span> : null}
       {err._ ? <span className="err-text" role="alert">{err._}</span> : null}
-      <button className="btn block" disabled={save.isPending} onClick={submit}>{save.isPending ? 'Đang lưu…' : 'Xác nhận'}</button>
-      {soon ? <Modal title="Quét CCCD" center onClose={() => setSoon(false)}><p style={{ margin: 0 }}>Tính năng đang phát triển. Hiện bạn vui lòng nhập tay các thông tin.</p><button className="btn block" onClick={() => setSoon(false)}>Đã hiểu</button></Modal> : null}
+      <button className="btn block" disabled={save.isPending} onClick={submit}>{save.isPending ? 'Đang lưu…' : 'Lưu thông tin'}</button>
     </div>
   );
 }
+
 
 interface Pic { file: File; url: string }
 const tone = ['p', 'b', 'b', 'b', 'g'];
@@ -145,7 +140,7 @@ function SendForm({ onSent }: { onSent: () => void }) {
       {anonAllowed ? <label className={`radio${v.isAnonymous ? ' on' : ''}`}><input type="checkbox" checked={v.isAnonymous} onChange={(e) => set('isAnonymous', e.target.checked)} /><span><b>Gửi ẩn danh</b><br /><span className="sub">Cán bộ không thấy họ tên, số điện thoại của bạn</span></span></label> : null}
       {!v.isAnonymous ? <><Field label="Họ tên" hint="Không bắt buộc"><input className="input" autoComplete="name" value={v.contactName} onChange={(e) => set('contactName', e.target.value)} /></Field>
         <Field label="Số điện thoại nhận phản hồi" error={err.contactPhone} hint="Không bắt buộc"><input className="input" inputMode="tel" value={v.contactPhone} onChange={(e) => set('contactPhone', e.target.value)} /></Field></> : null}
-      <div className="note">Thông tin chỉ dùng để xử lý phản ánh. {police ? 'Phản ánh về ANTT được chuyển cho Công an phường; ' : 'Phản ánh về ANTT được chuyển cho Công an phường; '}danh tính người gửi được giữ kín. Không thu số CCCD.</div>
+      <div className="note">Thông tin chỉ dùng để xử lý phản ánh. {police ? 'Phản ánh về ANTT được chuyển cho Công an xã; ' : 'Phản ánh về ANTT được chuyển cho Công an xã; '}danh tính người gửi được giữ kín. Không thu số CCCD.</div>
       {err._ ? <span className="err-text" role="alert">{err._}</span> : null}
       <button className="btn block" disabled={send.isPending} onClick={submit}>{send.isPending ? progress || 'Đang gửi…' : 'Gửi phản ánh'}</button>
       <a className="btn call block" href="tel:113" style={{ background: 'var(--c-primary)', borderColor: 'var(--c-primary)' }}><Phone size={20} aria-hidden="true" />Khẩn cấp: gọi 113</a>
@@ -190,7 +185,7 @@ export function FeedbackDetail() {
             <div className="timeline">{CITIZEN_STEP_LABEL.map((l, i) => <div key={l} className={i > f.step ? 'pend' : ''}>{l}</div>)}</div>
             <div className="card" style={{ display: 'grid', gap: 8 }}><span className="sub">{f.field?.name ?? 'Chưa phân loại'}{f.location ? ` · ${f.location}` : ''}</span><div style={{ whiteSpace: 'pre-wrap' }}>{f.content}</div>
               {f.attachments.length ? <div className="thumbs">{f.attachments.map((u) => <a key={u} href={assetUrl(u)} target="_blank" rel="noreferrer" className="thumb"><img src={assetUrl(u)} alt="Ảnh đính kèm" /></a>)}</div> : null}</div>
-            {f.replyContent ? <div className="card" style={{ borderLeft: '4px solid var(--c-success)' }}><b>Phản hồi từ UBND phường</b><div style={{ whiteSpace: 'pre-wrap', marginTop: 6 }}>{f.replyContent}</div></div> : null}
+            {f.replyContent ? <div className="card" style={{ borderLeft: '4px solid var(--c-success)' }}><b>Phản hồi từ UBND xã</b><div style={{ whiteSpace: 'pre-wrap', marginTop: 6 }}>{f.replyContent}</div></div> : null}
             {on('feedback.rating') && f.status === 'REPLIED' ? (f.rating ? <div className="note g">Bạn đã đánh giá {f.rating}/5 sao. Cảm ơn bạn!</div> : (
               <div className="card"><b>Bạn hài lòng với cách xử lý?</b><Stars value={stars} onChange={setStars} /><button className="btn block" disabled={!stars || rate.isPending} onClick={() => rate.mutate(stars)}>{rate.isPending ? 'Đang gửi…' : 'Gửi đánh giá'}</button></div>)) : null}
           </>)}

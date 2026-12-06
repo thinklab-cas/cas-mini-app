@@ -26,7 +26,7 @@ export function ServiceList() {
           <button className="row" onClick={() => openLink(q.data?.dvcUrl || 'https://dichvucong.gov.vn')}><span className="ic c1"><Icon name="globe" size={22} /></span><div className="tx"><b>Cổng Dịch vụ công quốc gia</b><small>Nộp hồ sơ trực tuyến</small></div><ChevronRight size={20} className="go" /></button>
         </div>
         <section className="sec"><h2 className="sec-h">Thủ tục thường gặp</h2><p className="sec-sub">Hồ sơ, lệ phí, thời gian giải quyết</p>
-          {q.isLoading ? <Skeleton h={68} n={4} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : q.data!.items.length === 0 ? <Empty title="Chưa có thủ tục nào" hint="UBND phường đang cập nhật." />
+          {q.isLoading ? <Skeleton h={68} n={4} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : q.data!.items.length === 0 ? <Empty title="Chưa có thủ tục nào" hint="UBND xã đang cập nhật." />
             : <div className="rows">{q.data!.items.map((s) => <Link key={s.id} className="row" to={`/procedures/${s.id}`}><span className={`ic ${TONE[s.color] ?? 'c4'}`}><Icon name={s.icon} size={22} /></span><div className="tx"><b>{s.name}</b><small>{s.summary || s.agency}</small></div><ChevronRight size={20} className="go" /></Link>)}</div>}
         </section>
         {on('procedures.qa') ? <section className="sec"><h2 className="sec-h">Hỏi đáp dịch vụ công</h2><p className="sec-sub">Gửi câu hỏi, xem giải đáp của cán bộ</p><button className="btn block" onClick={() => nav('/procedures/ask')}>Đặt câu hỏi</button><PublicQa /></section> : null}
@@ -63,7 +63,7 @@ export function ServiceDetail() {
               {s.requirements ? <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 12 }}><b>Thành phần hồ sơ:</b> {s.requirements}</p> : null}
               {s.description && !/^\[Nội dung giữ chỗ/.test(s.description) ? <p style={{ fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{s.description}</p> : null}
             </div>
-            <div className="note">Nội dung thủ tục do UBND phường cập nhật; chưa đồng bộ tự động từ Cổng Dịch vụ công.</div>
+            <div className="note">Nội dung thủ tục do UBND xã cập nhật; chưa đồng bộ tự động từ Cổng Dịch vụ công.</div>
             <button className="btn block" onClick={() => openLink(target)}>Nộp trực tuyến</button>
             <button className="btn ghost block" onClick={() => nav('/reception/book')}>Đặt lịch đến làm thủ tục</button>
             {(s.qrUrl || qr) ? <div className="card" style={{ textAlign: 'center' }}><p className="sub" style={{ marginTop: 0 }}>Quét mã để mở trang nộp hồ sơ</p><img className="qr" src={s.qrUrl ? assetUrl(s.qrUrl) : qr} alt="Mã QR trang nộp hồ sơ" /></div> : null}
