@@ -3,7 +3,7 @@ import { pledgeSignSchema } from '@cas/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AppBar, Bell, ChevronRight, Empty, ErrorState, Field, Icon, Phone, Skeleton, Users } from '../components/ui';
-import { ApiError, api, authed } from '../lib/api';
+import { ApiError, api, assetUrl, authed } from '../lib/api';
 import { fmtDate, useFeatures, useHome } from '../lib/hooks';
 import { useMe } from '../lib/useMe';
 import { callPhone, openLink } from '../lib/zalo';
@@ -121,14 +121,14 @@ export function About() {
 }
 
 // ---------- Cam kết ----------
-interface Pledge { id: number; title: string; audience: string; content: string; icon: string }
+interface Pledge { id: number; title: string; audience: string; content: string; icon: string; fileType?: string; fileName?: string; fileUrl?: string; fileHtml?: string }
 export function PledgeList() {
   const q = useQuery({ queryKey: ['pledges'], queryFn: () => api<{ items: Pledge[] }>('/public/pledges') });
   const st = listState(q, q.data?.items.length ?? 0, 'Chưa có mẫu cam kết');
   return (
     <>
       <AppBar title="Cam kết" />
-      <div className="page">{st ?? <div className="rows">{q.data!.items.map((p) => <Link key={p.id} className="row" to={`/pledges/${p.id}`}><span className="ic c4"><Icon name={p.icon} size={22} /></span><div className="tx"><b>{p.title}</b><small>{p.audience}</small></div><ChevronRight size={20} className="go" /></Link>)}</div>}</div>
+      <div className="page">{st ?? <div className="rows">{q.data!.items.map((p) => <Link key={p.id} className="row" to={`/pledges/${p.id}`}><span className="ic c4"><Icon name={p.icon} size={22} /></span><div className="tx"><b>{p.title}</b><small>{[p.audience, p.fileType ? 'Có văn bản đính kèm' : ''].filter(Boolean).join(' · ')}</small></div><ChevronRight size={20} className="go" /></Link>)}</div>}</div>
     </>
   );
 }
@@ -149,13 +149,26 @@ function SignaturePad({ onChange }: { onChange: (dataUrl: string) => void }) {
   );
 }
 
+function PledgeDocument({ p }: { p: Pledge }) {
+  const url = p.fileUrl ? assetUrl(p.fileUrl) : '';
+  return (
+    <section className="card" style={{ display: 'grid', gap: 10 }} aria-label="Nội dung cam kết">
+      <b>{p.title}</b>
+      {p.content ? <p className="sub" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{p.content}</p> : null}
+      {p.fileType === 'docx' && p.fileHtml ? <div className="doc-box rich" dangerouslySetInnerHTML={{ __html: p.fileHtml }} /> : null}
+      {p.fileType === 'pdf' && url ? <iframe className="pdf-frame" src={url} title={p.fileName || p.title} /> : null}
+      {url ? <button type="button" className="btn ghost small" style={{ justifySelf: 'start' }} onClick={() => openLink(url)}>{p.fileType === 'pdf' ? 'Mở bản PDF toàn màn hình' : 'Tải bản gốc (Word)'}</button> : null}
+    </section>
+  );
+}
+
 export function PledgeSign() {
   const { id } = useParams();
   const nav = useNavigate();
   const me = useMe();
   const q = useQuery({ queryKey: ['pledges'], queryFn: () => api<{ items: Pledge[] }>('/public/pledges') });
   const p = q.data?.items.find((x) => String(x.id) === id);
-  const [v, setV] = useState({ agree: true, signature: '' });
+  const [v, setV] = useState({ agree: false, signature: '' });
   const [err, setErr] = useState<Record<string, string>>({});
   const send = useMutation({ mutationFn: () => authed(`/me/pledges/${id}/sign`, { method: 'POST', body: { ...v, name: me.data?.fullName ?? '', address: me.data?.address ?? '' } }), onError: (e) => setErr(e instanceof ApiError && e.fields ? e.fields : { _: (e as Error).message }) });
   const submit = () => { const body = { ...v, name: me.data?.fullName ?? '', address: me.data?.address ?? '' }; const r = pledgeSignSchema.safeParse(body); if (!r.success) { const e: Record<string, string> = {}; for (const i of r.error.issues) e[String(i.path[0])] ??= i.message; setErr(e); return; } if (!v.signature) { setErr({ signature: 'Vui lòng ký tên vào khung bên dưới' }); return; } setErr({}); send.mutate(); };
@@ -165,7 +178,7 @@ export function PledgeSign() {
     <>
       <AppBar title="Ký cam kết" />
       <div className="page">
-        {!p ? <Skeleton h={120} /> : <div className="card"><b>{p.title}</b><p className="sub" style={{ whiteSpace: 'pre-wrap' }}>{p.content}</p></div>}
+        {!p ? <Skeleton h={120} /> : <PledgeDocument p={p} />}
         <div className="card" style={{ display: 'grid', gap: 10 }}><div><small className="sub">Họ và tên</small><br /><b>{me.data?.fullName}</b></div><div><small className="sub">Địa chỉ</small><br /><b>{me.data?.address}</b>{me.data?.hamletName ? ` · ` : ''}</div></div>
         <Field label="Chữ ký" req error={err.signature}><SignaturePad onChange={(s) => setV({ ...v, signature: s })} /></Field>
         <label className={`radio${v.agree ? ' on' : ''}`}><input type="checkbox" checked={v.agree} onChange={(e) => setV({ ...v, agree: e.target.checked })} /><span>Tôi đã đọc và đồng ý nội dung cam kết</span></label>

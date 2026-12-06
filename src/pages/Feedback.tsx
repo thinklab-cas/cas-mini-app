@@ -67,7 +67,7 @@ function SendForm({ onSent }: { onSent: () => void }) {
   const home = useHome();
   const qc = useQueryClient();
   const cats = useQuery({ queryKey: ['fb-cats'], queryFn: () => api<{ items: { id: number; name: string; color: string; isPolice: boolean }[] }>('/public/feedback-categories') });
-  const [v, setV] = useState({ categoryId: '' as number | '', content: '', location: '', isAnonymous: false, contactName: '', contactPhone: '' });
+  const [v, setV] = useState({ categoryId: '' as number | '', content: '', location: '', isAnonymous: false });
   const [pics, setPics] = useState<Pic[]>([]);
   const [gps, setGps] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsMsg, setGpsMsg] = useState('');
@@ -124,7 +124,7 @@ function SendForm({ onSent }: { onSent: () => void }) {
   return (
     <div className="page">
       <Field label="Lĩnh vực" req error={err.categoryId}>
-        <div className="chips">{cats.data?.items.map((c) => <button key={c.id} type="button" className={`chip${v.categoryId === c.id ? ' on' : ''}`} onClick={() => set('categoryId', c.id)}>{c.name}</button>)}</div>
+        <div className="chips wrap">{cats.data?.items.map((c) => <button key={c.id} type="button" className={`chip${v.categoryId === c.id ? ' on' : ''}`} onClick={() => set('categoryId', c.id)}>{c.name}</button>)}</div>
       </Field>
       <Field label="Nội dung" req error={err.content}><textarea className="textarea" maxLength={5000} value={v.content} onChange={(e) => set('content', e.target.value)} placeholder="Mô tả sự việc, thời gian xảy ra" /></Field>
       <Field label={`Hình ảnh (tối đa ${UPLOAD_RULES.maxFiles} ảnh, mỗi ảnh ≤ 5MB)`} hint="Chưa hỗ trợ gửi video" error={err.pics ?? err.uploadIds}>
@@ -136,11 +136,14 @@ function SendForm({ onSent }: { onSent: () => void }) {
         {gpsMsg ? <span className="err-text">{gpsMsg}</span> : null}
         <input className="input" maxLength={300} value={v.location} onChange={(e) => set('location', e.target.value)} placeholder="Địa chỉ nơi xảy ra sự việc" />
       </Field>
-      <div className="field"><span className="label">Tổ dân phố</span><div className="sub">{me.data?.hamletName ? `${me.data.hamletName} (chọn ở mục Tổ dân phố)` : 'Chưa chọn — không bắt buộc'}</div></div>
-      {anonAllowed ? <label className={`radio${v.isAnonymous ? ' on' : ''}`}><input type="checkbox" checked={v.isAnonymous} onChange={(e) => set('isAnonymous', e.target.checked)} /><span><b>Gửi ẩn danh</b><br /><span className="sub">Cán bộ không thấy họ tên, số điện thoại của bạn</span></span></label> : null}
-      {!v.isAnonymous ? <><Field label="Họ tên" hint="Không bắt buộc"><input className="input" autoComplete="name" value={v.contactName} onChange={(e) => set('contactName', e.target.value)} /></Field>
-        <Field label="Số điện thoại nhận phản hồi" error={err.contactPhone} hint="Không bắt buộc"><input className="input" inputMode="tel" value={v.contactPhone} onChange={(e) => set('contactPhone', e.target.value)} /></Field></> : null}
-      <div className="note">Thông tin chỉ dùng để xử lý phản ánh. {police ? 'Phản ánh về ANTT được chuyển cho Công an xã; ' : 'Phản ánh về ANTT được chuyển cho Công an xã; '}danh tính người gửi được giữ kín. Không thu số CCCD.</div>
+      <div className="field"><span className="label">Tổ dân phố</span><div className="sub">{me.data?.hamletName ?? 'Chưa chọn — cập nhật ở tab Cá nhân'}</div></div>
+      <Field label="Cách gửi phản ánh" req>
+        <div style={{ display: 'grid', gap: 8 }}>
+          <label className={`radio${!v.isAnonymous ? ' on' : ''}`}><input type="radio" name="fb-mode" checked={!v.isAnonymous} onChange={() => set('isAnonymous', false)} /><span><b>Gửi kèm thông tin cá nhân</b><br /><span className="sub">{me.data?.profileComplete ? `Cán bộ xem được: ${me.data.fullName}${me.data.hamletName ? ` · ${me.data.hamletName}` : ''}` : 'Bạn sẽ điền thông tin cá nhân (một lần) trước khi gửi'}</span></span></label>
+          {anonAllowed ? <label className={`radio${v.isAnonymous ? ' on' : ''}`}><input type="radio" name="fb-mode" checked={v.isAnonymous} onChange={() => set('isAnonymous', true)} /><span><b>Gửi ẩn danh</b><br /><span className="sub">Cán bộ xử lý không thấy họ tên, ngày sinh, địa chỉ của bạn</span></span></label> : null}
+        </div>
+      </Field>
+      <div className="note">Thông tin chỉ dùng để xử lý phản ánh. Nếu chọn ẩn danh, cán bộ xử lý không thấy danh tính của bạn; tuy nhiên hệ thống vẫn ghi nhận tài khoản Zalo đã gửi để phòng chống lạm dụng. Không thu số CCCD.</div>
       {err._ ? <span className="err-text" role="alert">{err._}</span> : null}
       <button className="btn block" disabled={send.isPending} onClick={submit}>{send.isPending ? progress || 'Đang gửi…' : 'Gửi phản ánh'}</button>
       <a className="btn call block" href="tel:113" style={{ background: 'var(--c-primary)', borderColor: 'var(--c-primary)' }}><Phone size={20} aria-hidden="true" />Khẩn cấp: gọi 113</a>

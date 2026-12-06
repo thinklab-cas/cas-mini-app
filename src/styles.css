@@ -225,3 +225,11 @@ h1, h2, h3 { margin: 0; line-height: 1.3; }
 
 .news-ph { width: 96px; height: 96px; border-radius: 12px; flex: none; background: linear-gradient(135deg, #8E0E15, #d8452c); }
 .tab { font-size: 12px; white-space: nowrap; }
+
+/* Đọc nội dung cam kết (Word chuyển HTML / PDF nhúng) */
+.doc-box { max-height: 52vh; overflow: auto; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; background: #fff; font-size: 15px; -webkit-overflow-scrolling: touch; }
+.pdf-frame { width: 100%; height: 60vh; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+
+/* Danh mục xuống dòng trong khung thay vì cuộn ngang (form phản ánh) */
+.chips.wrap { flex-wrap: wrap; overflow: visible; padding: 2px 0; }
+.chips.wrap .chip { min-height: 40px; padding: 0 14px; max-width: 100%; text-align: left; }
